@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PJe - Simulação de Fluxo de Processo</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -16,6 +17,7 @@
         }
         .pje-tab {
             border-bottom: 2px solid transparent;
+            color: #6b7280;
         }
         .pje-tab.active {
             border-bottom-color: #004a7f;
@@ -23,15 +25,33 @@
             font-weight: 500;
         }
         .card {
-            border: 1px solid #e0e0e0;
+            border: 1px solid #e5e7eb;
+            background-color: #fff;
         }
         .form-radio-label {
             display: flex;
             align-items: center;
             cursor: pointer;
         }
-        .sidebar {
-            background-color: #f8f9fa;
+        .btn-pje {
+            background-color: #005c9e;
+            color: white;
+            font-weight: 500;
+            border-radius: 4px;
+            padding: 8px 16px;
+        }
+        .btn-pje:hover {
+            background-color: #004a7f;
+        }
+        .btn-pje-secondary {
+             background-color: #007bff;
+             border-color: #007bff;
+        }
+        .btn-pdf {
+            background-color: #1a73e8;
+        }
+        .btn-pdf:hover {
+            background-color: #1765cc;
         }
     </style>
 </head>
@@ -40,232 +60,213 @@
     <!-- Tela 1: Cadastro do Processo (Visão do Advogado) -->
     <div id="tela-cadastro">
         <header class="pje-header text-white shadow-md">
-            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-                <h1 class="text-2xl font-bold">PJe <span class="font-light">Cadastro de processo</span></h1>
-                <div class="flex items-center">
-                    <span class="mr-4">srv44</span>
-                    <span>Carlos Junior (Advogado)</span>
-                    <div class="ml-2 w-8 h-8 bg-gray-300 rounded-full"></div>
-                </div>
-            </div>
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center"><h1 class="text-2xl font-bold">PJe <span class="font-light">Cadastro de processo</span></h1><div class="flex items-center"><span class="mr-4">srv44</span><span>Carlos Junior (Advogado)</span><div class="ml-2 w-8 h-8 bg-gray-300 rounded-full"></div></div></div>
         </header>
-
         <div class="bg-white border-b border-gray-200">
-            <div class="container mx-auto px-4">
-                <nav class="flex space-x-8 -mb-px">
-                    <a href="#" class="pje-tab py-4 px-1 text-gray-500">DADOS INICIAIS</a>
-                    <a href="#" class="pje-tab active py-4 px-1">CARACTERÍSTICAS</a>
-                    <a href="#" class="pje-tab py-4 px-1 text-gray-500">INCLUIR DOCUMENTOS</a>
-                </nav>
-            </div>
+            <div class="container mx-auto px-4"><nav class="flex space-x-8 -mb-px"><a href="#" class="pje-tab py-4 px-1">DADOS INICIAIS</a><a href="#" class="pje-tab py-4 px-1">ASSUNTOS</a><a href="#" class="pje-tab py-4 px-1">PARTES</a><a href="#" class="pje-tab active py-4 px-1">CARACTERÍSTICAS</a><a href="#" class="pje-tab py-4 px-1">INCLUIR PETIÇÕES E DOCUMENTOS</a><a href="#" class="pje-tab py-4 px-1">PROTOCOLAR INICIAL</a></nav></div>
         </div>
-
-        <main class="container mx-auto p-4">
-            <div class="bg-white p-6 rounded-lg shadow-sm card mb-6">
-                <h2 class="text-xl font-semibold mb-4 text-gray-700">Adicionar características do processo</h2>
-                <!-- Campos de características simplificados -->
-                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Justiça Gratuita?</label>
-                        <div class="flex space-x-4"><label class="form-radio-label"><input type="radio" name="justica_gratuita" class="mr-2"> Sim</label><label class="form-radio-label"><input type="radio" name="justica_gratuita" checked class="mr-2"> Não</label></div>
-                    </div>
-                    <div>
-                        <label for="valor_causa" class="block text-sm font-medium text-gray-700">Valor da causa (R$)</label>
-                        <input type="text" id="valor_causa" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white p-6 rounded-lg shadow-sm card mb-6">
-                <h2 class="text-xl font-semibold mb-4 text-gray-700">Honorários Contratuais</h2>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Destaque de honorários contratuais?</label>
-                        <div class="flex space-x-4">
-                            <label class="form-radio-label"><input type="radio" name="honorarios" value="sim" onchange="toggleHonorarios(this)" class="mr-2"> Sim</label>
-                            <label class="form-radio-label"><input type="radio" name="honorarios" value="nao" onchange="toggleHonorarios(this)" checked class="mr-2"> Não</label>
-                        </div>
-                    </div>
-                    <div id="percentual_honorarios_div" class="hidden">
-                        <label for="percentual_honorarios" class="block text-sm font-medium text-gray-700">Percentual (%)</label>
-                        <input type="number" id="percentual_honorarios" min="0" max="30" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Máx 30%">
-                        <p id="erro_percentual" class="text-red-500 text-xs mt-1 hidden">O percentual não pode ser maior que 30%.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="mt-8 flex justify-end">
-                 <button type="button" onclick="protocolarProcesso()" class="ml-3 inline-flex justify-center px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Protocolar Processo</button>
-            </div>
+        <main class="container mx-auto p-4 space-y-6">
+            <div class="card p-6 rounded-md"><h2 class="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Adicionar características do processo</h2><div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end"><div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Justiça Gratuita?</label><div class="flex space-x-4 mt-2"><label class="form-radio-label"><input type="radio" name="justica_gratuita" class="mr-2"> Sim</label><label class="form-radio-label"><input type="radio" name="justica_gratuita" checked class="mr-2"> Não</label></div></div><div class="md:col-span-3"><label class="block text-sm font-medium text-gray-700">Deseja solicitar juízo 100% digital?</label><div class="flex space-x-4 mt-2"><label class="form-radio-label"><input type="radio" name="juizo_digital" class="mr-2"> Sim</label><label class="form-radio-label"><input type="radio" name="juizo_digital" checked class="mr-2"> Não</label></div></div><div class="md:col-span-3"><label class="block text-sm font-medium text-gray-700">Pedido de liminar ou de antecipação de tutela?</label><div class="flex space-x-4 mt-2"><label class="form-radio-label"><input type="radio" name="liminar" class="mr-2"> Sim</label><label class="form-radio-label"><input type="radio" name="liminar" checked class="mr-2"> Não</label></div></div><div class="md:col-span-2"><label for="valor_causa" class="block text-sm font-medium text-gray-700">Valor da causa (R$)</label><input type="text" id="valor_causa" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm sm:text-sm"></div><div class="md:col-span-2"><button type="button" class="btn-pje w-full">SALVAR</button></div></div></div>
+            <div class="card p-6 rounded-md"><h2 class="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Honorários Contratuais</h2><div><label class="block text-sm font-medium text-gray-700 mb-2">Deseja solicitar destaque de honorários contratuais?</label><div class="flex space-x-4"><label class="form-radio-label"><input type="radio" name="honorarios" value="sim" onchange="toggleHonorarios(this)" class="mr-2"> Sim</label><label class="form-radio-label"><input type="radio" name="honorarios" value="nao" onchange="toggleHonorarios(this)" checked class="mr-2"> Não</label></div></div><div id="campos_honorarios_div" class="hidden mt-6 space-y-4 pt-4 border-t"><div class="grid grid-cols-1 md:grid-cols-4 gap-6"><div><label for="percentual_honorarios" class="block text-sm font-medium text-gray-700">Percentual (%)</label><input type="number" id="percentual_honorarios" min="0" max="30" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm sm:text-sm" placeholder="Máx 30%"><p id="erro_percentual" class="text-red-500 text-xs mt-1 hidden">O percentual não pode ser maior que 30%.</p></div><div class="col-span-3"><label class="block text-sm font-medium text-gray-700 mb-2">Beneficiário dos Honorários</label><div class="flex items-center space-x-4"><label class="form-radio-label"><input type="radio" name="tipo_beneficiario" value="CPF" checked class="mr-2"> CPF</label><label class="form-radio-label"><input type="radio" name="tipo_beneficiario" value="CNPJ" class="mr-2"> CNPJ</label></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2"><div><label for="nome_beneficiario" class="block text-xs font-medium text-gray-600">Nome / Razão Social</label><input type="text" id="nome_beneficiario" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm sm:text-sm"></div><div><label for="documento_beneficiario" class="block text-xs font-medium text-gray-600">CPF / CNPJ</label><input type="text" id="documento_beneficiario" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm sm:text-sm" placeholder="Apenas números"></div></div></div></div></div></div>
+            <div class="card p-6 rounded-md"><h2 class="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">Segredo de justiça</h2><div class="flex items-center justify-between"><div><label class="form-radio-label"><input type="radio" name="segredo_justica" class="mr-2"> Sim</label><label class="form-radio-label"><input type="radio" name="segredo_justica" checked class="mr-2"> Não</label></div><button type="button" class="btn-pje">GRAVAR SIGILO</button></div></div>
+            <div class="mt-8 flex justify-end"><button type="button" onclick="protocolarProcesso()" class="btn-pje-secondary text-white font-bold py-2 px-4 rounded">Protocolar Processo e Avançar</button></div>
         </main>
     </div>
 
     <!-- Tela 2: Juntada de Documentos (Visão do INSS) -->
     <div id="tela-juntada" class="hidden">
-        <header class="pje-header text-white shadow-md">
-            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-                <h1 class="text-2xl font-bold">PJe <span class="font-light">Detalhe do Processo</span></h1>
-                <div class="flex items-center">
-                    <span class="mr-4">srv44</span>
-                    <span>Procurador INSS</span>
-                    <div class="ml-2 w-8 h-8 bg-gray-300 rounded-full"></div>
-                </div>
-            </div>
-        </header>
-
+        <header class="pje-header text-white shadow-md"><div class="container mx-auto px-4 py-3 flex justify-between items-center"><h1 class="text-2xl font-bold">PJe <span class="font-light">Detalhe do Processo</span></h1><div class="flex items-center"><span class="mr-4">srv44</span><span>Procurador INSS</span><div class="ml-2 w-8 h-8 bg-gray-300 rounded-full"></div></div></div></header>
         <div class="container mx-auto p-4">
-            <div class="flex">
-                <!-- Sidebar do Processo -->
-                <aside class="w-1/4 sidebar p-4 rounded-lg border mr-4">
-                    <h3 class="font-bold mb-2">Processo 1008238-14.2024.4.01.4000</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li class="p-2 bg-blue-100 rounded">24/07/2025 - EXPEDIÇÃO DE OUTROS DOCUMENTOS</li>
-                        <li class="p-2">23/07/2025 - DISPONIBILIZADO NO DJ</li>
-                        <li class="p-2">17/07/2025 - PROCESSO DEVOLVIDO À SECRETARIA</li>
-                    </ul>
-                </aside>
-                
-                <!-- Conteúdo Principal -->
-                <main class="w-3/4">
+            <div class="flex flex-col md:flex-row gap-4">
+                <aside class="w-full md:w-1/4 bg-gray-50 p-4 rounded-lg border"><h3 class="font-bold mb-2">Processo 1008238-14.2024.4.01.4000</h3><ul class="space-y-2 text-sm"><li class="p-2 bg-blue-100 rounded">24/07/2025 - EXPEDIÇÃO DE OUTROS DOCUMENTOS</li><li class="p-2">23/07/2025 - DISPONIBILIZADO NO DJ</li></ul></aside>
+                <main class="w-full md:w-3/4">
                     <div class="bg-white p-6 rounded-lg shadow-sm card">
                         <h2 class="text-xl font-semibold mb-4 text-gray-700">Juntar Documentos ao Processo</h2>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label for="tipo_documento" class="block text-sm font-medium text-gray-700">Tipo de Documento</label>
-                                <select id="tipo_documento" onchange="togglePropostaAcordo(this)" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
-                                    <option>Selecione</option>
-                                    <option>Contestação</option>
-                                    <option value="proposta_acordo">Proposta de Acordo</option>
-                                    <option>Documento Comprobatório</option>
-                                </select>
-                            </div>
+                        <div>
+                            <label for="tipo_documento_juntada" class="block text-sm font-medium text-gray-700">Tipo de Documento</label>
+                            <select id="tipo_documento_juntada" onchange="togglePropostaAcordo(this)" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"><option>Selecione</option><option value="proposta_acordo">Proposta de Acordo</option><option>Contestação</option></select>
                         </div>
-
                         <div id="proposta_acordo_div" class="hidden mt-6 pt-6 border-t border-gray-200">
                              <h3 class="text-lg font-medium mb-4 text-gray-600">Detalhes da Proposta de Acordo</h3>
-                             <p class="text-sm mb-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-3 rounded-md">
-                                 <span class="font-bold">Atenção:</span> O sistema detectou que o advogado da parte autora cadastrou <strong id="percentual_info"></strong> de honorários contratuais. O cálculo da RPV será feito com base neste valor.
-                             </p>
-                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                 <div>
-                                    <label for="valor_liquido" class="block text-sm font-medium text-gray-700">Valor líquido dos atrasados (R$)</label>
-                                    <input type="text" id="valor_liquido" oninput="calcularRPV()" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Ex: 15000,00">
-                                 </div>
+                             <p id="aviso_honorarios" class="text-sm mb-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-3 rounded-md hidden"><span class="font-bold">Atenção:</span> O sistema detectou que o advogado da parte autora cadastrou <strong id="percentual_info"></strong> de honorários contratuais. Esta informação será considerada pelo magistrado.</p>
+                             <div>
+                                 <label for="valor_proposta" class="block text-sm font-medium text-gray-700">Valor da Proposta de Acordo (R$)</label>
+                                 <input type="text" id="valor_proposta" oninput="exibirDestaqueProposta()" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Ex: 20000,00">
                              </div>
-                             <div id="resultado_rpv" class="hidden mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                <h4 class="font-semibold text-gray-800 mb-2">Geração Automática de RPV</h4>
+                             <!-- Seção de Destaque de Valores -->
+                             <div id="destaque_valores_div" class="hidden mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                <h4 class="font-semibold text-gray-800 mb-2">Detalhamento para Homologação</h4>
                                 <div class="mt-4 space-y-2">
-                                    <div class="flex justify-between items-center"><span class="font-medium text-gray-700">Valor RPV (Cliente):</span><span id="valor_rpv_cliente" class="font-bold text-lg text-green-600"></span></div>
-                                    <div class="flex justify-between items-center"><span class="font-medium text-gray-700">Valor Honorários Destacados:</span><span id="valor_honorarios_destacados" class="font-bold text-lg text-blue-600"></span></div>
+                                    <div class="flex justify-between items-center"><span class="font-medium text-gray-700">Valor líquido (Parte Autora):</span><span id="valor_cliente" class="font-bold text-lg text-green-600"></span></div>
+                                    <div id="linha_honorarios" class="flex justify-between items-center"><span class="font-medium text-gray-700">Honorários contratuais destacados:</span><span id="valor_honorarios" class="font-bold text-lg text-blue-600"></span></div>
+                                </div>
+                                <div class="mt-4 flex justify-end">
+                                    <button id="btn_gerar_pdf" onclick="gerarPDF()" type="button" class="btn-pdf text-white font-bold py-2 px-4 rounded inline-flex items-center">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                        Gerar PDF da Proposta
+                                    </button>
                                 </div>
                              </div>
                         </div>
                     </div>
-                     <div class="mt-8 flex justify-end">
-                        <button type="button" onclick="voltarParaCadastro()" class="px-6 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Voltar (Simulação)</button>
-                        <button type="button" class="ml-3 inline-flex justify-center px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">Juntar Documento</button>
-                    </div>
+                     <div class="mt-8 flex justify-end"><button type="button" onclick="voltarParaCadastro()" class="px-6 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Voltar (Simulação)</button><button type="button" class="ml-3 inline-flex justify-center px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">Juntar Documento</button></div>
                 </main>
             </div>
         </div>
     </div>
 
-
     <script>
+        const { jsPDF } = window.jspdf;
+        
         // SIMULAÇÃO DE BANCO DE DADOS
-        let processoSalvo = {
-            percentualHonorarios: 0
-        };
+        let processoSalvo = { percentualHonorarios: 0, tipoBeneficiario: '', nomeBeneficiario: '', documentoBeneficiario: '' };
 
         // --- LÓGICA TELA 1: CADASTRO (ADVOGADO) ---
-        
         function toggleHonorarios(radio) {
-            const divPercentual = document.getElementById('percentual_honorarios_div');
-            if (radio.value === 'sim') {
-                divPercentual.classList.remove('hidden');
-            } else {
-                divPercentual.classList.add('hidden');
-                document.getElementById('percentual_honorarios').value = '';
-                document.getElementById('erro_percentual').classList.add('hidden');
-            }
+            const divCampos = document.getElementById('campos_honorarios_div');
+            if (radio.value === 'sim') { divCampos.classList.remove('hidden'); } else { divCampos.classList.add('hidden'); }
         }
-        
         document.getElementById('percentual_honorarios').addEventListener('input', (e) => {
             const erroPercentual = document.getElementById('erro_percentual');
-            if (parseFloat(e.target.value) > 30) {
-                erroPercentual.classList.remove('hidden');
-                e.target.value = 30;
-            } else {
-                erroPercentual.classList.add('hidden');
-            }
+            if (parseFloat(e.target.value) > 30) { erroPercentual.classList.remove('hidden'); e.target.value = 30; } else { erroPercentual.classList.add('hidden'); }
         });
-
         function protocolarProcesso() {
-            const percentualInput = document.getElementById('percentual_honorarios');
             const honorariosAtivo = document.querySelector('input[name="honorarios"]:checked').value === 'sim';
-            
-            if (honorariosAtivo && percentualInput.value) {
-                processoSalvo.percentualHonorarios = parseFloat(percentualInput.value);
+            if (honorariosAtivo) {
+                processoSalvo.percentualHonorarios = parseFloat(document.getElementById('percentual_honorarios').value) || 0;
+                processoSalvo.tipoBeneficiario = document.querySelector('input[name="tipo_beneficiario"]:checked').value;
+                processoSalvo.nomeBeneficiario = document.getElementById('nome_beneficiario').value;
+                processoSalvo.documentoBeneficiario = document.getElementById('documento_beneficiario').value;
+                if (!processoSalvo.percentualHonorarios || !processoSalvo.nomeBeneficiario || !processoSalvo.documentoBeneficiario) { alert('Por favor, preencha todos os campos de honorários.'); return; }
             } else {
-                processoSalvo.percentualHonorarios = 0;
+                processoSalvo = { percentualHonorarios: 0, tipoBeneficiario: '', nomeBeneficiario: '', documentoBeneficiario: '' };
             }
-            
-            alert(`Processo protocolado!\nPercentual de honorários salvo: ${processoSalvo.percentualHonorarios}%\n\nAgora simulando a visão do INSS para juntar a proposta.`);
-            
+            alert(`Processo protocolado!\nDados de honorários salvos.\n\nAgora simulando a visão do INSS para juntar a proposta.`);
             document.getElementById('tela-cadastro').classList.add('hidden');
             document.getElementById('tela-juntada').classList.remove('hidden');
-
-            // Prepara a tela 2 com a informação salva
-            const percentualInfo = document.getElementById('percentual_info');
             if (processoSalvo.percentualHonorarios > 0) {
-                percentualInfo.innerHTML = `<strong>${processoSalvo.percentualHonorarios}%</strong>`;
-                percentualInfo.parentElement.classList.remove('hidden');
+                document.getElementById('aviso_honorarios').classList.remove('hidden');
+                document.getElementById('percentual_info').textContent = `${processoSalvo.percentualHonorarios}%`;
             } else {
-                 percentualInfo.parentElement.classList.add('hidden');
+                document.getElementById('aviso_honorarios').classList.add('hidden');
             }
         }
 
         // --- LÓGICA TELA 2: JUNTADA (INSS) ---
-
         function togglePropostaAcordo(select) {
             const divProposta = document.getElementById('proposta_acordo_div');
-            if (select.value === 'proposta_acordo') {
-                divProposta.classList.remove('hidden');
-            } else {
-                divProposta.classList.add('hidden');
-                document.getElementById('valor_liquido').value = '';
-                document.getElementById('resultado_rpv').classList.add('hidden');
+            const divDestaque = document.getElementById('destaque_valores_div');
+            if (select.value === 'proposta_acordo') { 
+                divProposta.classList.remove('hidden'); 
+            } else { 
+                divProposta.classList.add('hidden'); 
+                divDestaque.classList.add('hidden');
+                document.getElementById('valor_proposta').value = ''; 
             }
-        }
-
-        function calcularRPV() {
-            const valorLiquidoInput = document.getElementById('valor_liquido');
-            let valorLiquido = parseFloat(valorLiquidoInput.value.replace(',', '.'));
-            let percentual = processoSalvo.percentualHonorarios;
-            const divResultado = document.getElementById('resultado_rpv');
-            
-            if (!isNaN(valorLiquido) && valorLiquido > 0) {
-                const valorHonorarios = valorLiquido * (percentual / 100);
-                const valorCliente = valorLiquido - valorHonorarios;
-
-                document.getElementById('valor_rpv_cliente').textContent = formatarMoeda(valorCliente);
-                document.getElementById('valor_honorarios_destacados').textContent = formatarMoeda(valorHonorarios);
-                divResultado.classList.remove('hidden');
-            } else {
-                divResultado.classList.add('hidden');
-            }
-        }
-
-        function formatarMoeda(valor) {
-            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
         
+        function exibirDestaqueProposta() {
+            const valorPropostaInput = document.getElementById('valor_proposta');
+            const divDestaque = document.getElementById('destaque_valores_div');
+            let valorProposta = parseFloat(valorPropostaInput.value.replace(',', '.'));
+
+            if (!isNaN(valorProposta) && valorProposta > 0) {
+                const percentual = processoSalvo.percentualHonorarios;
+                const valorHonorarios = valorProposta * (percentual / 100);
+                const valorCliente = valorProposta - valorHonorarios;
+
+                document.getElementById('valor_cliente').textContent = formatarMoeda(valorCliente);
+                document.getElementById('valor_honorarios').textContent = formatarMoeda(valorHonorarios);
+                
+                if(percentual > 0) {
+                    document.getElementById('linha_honorarios').classList.remove('hidden');
+                } else {
+                    document.getElementById('linha_honorarios').classList.add('hidden');
+                }
+
+                divDestaque.classList.remove('hidden');
+            } else {
+                divDestaque.classList.add('hidden');
+            }
+        }
+
+        function formatarMoeda(valor) { return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+        
+        function gerarPDF() {
+            const doc = new jsPDF();
+            const valorProposta = parseFloat(document.getElementById('valor_proposta').value.replace(',', '.'));
+            const percentual = processoSalvo.percentualHonorarios;
+            const valorHonorarios = valorProposta * (percentual / 100);
+            const valorCliente = valorProposta - valorHonorarios;
+
+            // Cabeçalho
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("PROPOSTA DE ACORDO", 105, 20, null, null, "center");
+
+            // Dados do Processo
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text("Processo Nº:", 20, 40);
+            doc.setFont("helvetica", "normal");
+            doc.text("1008238-14.2024.4.01.4000", 60, 40);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Parte Autora:", 20, 50);
+            doc.setFont("helvetica", "normal");
+            doc.text("ORISMAR GALVÃO DE OLIVEIRA", 60, 50);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Parte Ré:", 20, 60);
+            doc.setFont("helvetica", "normal");
+            doc.text("INSTITUTO NACIONAL DO SEGURO SOCIAL - INSS", 60, 60);
+            
+            doc.setLineWidth(0.5);
+            doc.line(20, 70, 190, 70);
+
+            // Termos do Acordo
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text("TERMOS DA PROPOSTA", 20, 80);
+            
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "normal");
+            const textoProposta = `O INSTITUTO NACIONAL DO SEGURO SOCIAL - INSS, vem, respeitosamente, propor o presente acordo para a quitação total do objeto da presente ação, nos seguintes termos:\n\nPagamento do montante total de ${formatarMoeda(valorProposta)}, a ser dividido da seguinte forma:`;
+            const splitText = doc.splitTextToSize(textoProposta, 170);
+            doc.text(splitText, 20, 90);
+
+            // Detalhamento de Valores
+            doc.setFont("helvetica", "bold");
+            doc.text("1. Valor líquido devido à Parte Autora:", 25, 125);
+            doc.setFont("helvetica", "normal");
+            doc.text(formatarMoeda(valorCliente), 100, 125);
+
+            if (percentual > 0) {
+                doc.setFont("helvetica", "bold");
+                doc.text("2. Honorários Contratuais destacados:", 25, 135);
+                doc.setFont("helvetica", "normal");
+                doc.text(formatarMoeda(valorHonorarios), 100, 135);
+
+                doc.setFontSize(10);
+                doc.text(`Beneficiário: ${processoSalvo.nomeBeneficiario}`, 30, 142);
+                doc.text(`${processoSalvo.tipoBeneficiario}: ${processoSalvo.documentoBeneficiario}`, 30, 147);
+            }
+
+            // Assinatura
+            doc.setFontSize(11);
+            doc.text("Teresina, 08 de agosto de 2025.", 20, 180);
+            doc.text("______________________________________", 105, 200, null, null, "center");
+            doc.text("Procurador Federal - INSS", 105, 205, null, null, "center");
+
+            doc.save(`proposta_acordo_${Date.now()}.pdf`);
+        }
+
         function voltarParaCadastro() {
              document.getElementById('tela-juntada').classList.add('hidden');
              document.getElementById('tela-cadastro').classList.remove('hidden');
+             document.getElementById('tipo_documento_juntada').value = 'Selecione';
+             togglePropostaAcordo(document.getElementById('tipo_documento_juntada'));
         }
-
     </script>
-
 </body>
 </html>
